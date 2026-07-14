@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IUN Network | Wall of Fame</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --bg: #1f2a44;
+  --card-bg: #ffffff;
+  --muted: #6b7280;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: linear-gradient(180deg, #1f2a44, #243154);
+  color: #111;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #16203a;
+  color: white;
+  padding: 18px 25px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.hamburger {
+  width: 32px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hamburger span {
+  height: 4px;
+  background: white;
+  border-radius: 5px;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: #0f1a33;
+  padding: 30px 20px;
+  transition: 0.4s;
+  z-index: 2000;
+}
+
+.sidebar.active { left: 0; }
+
+.sidebar a {
+  display: block;
+  padding: 12px;
+  margin: 8px 0;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+/* GRID */
+#achievements {
+  max-width: 1400px;
+  margin: 40px auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 35px;
+}
+
+/* HALL OF FAME CARD */
+.card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+  transition: transform 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+/* IMAGE */
+.image-container {
+  width: 100%;
+  height: 360px;
+  background: #e5e7eb;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* CONTENT */
+.card-content {
+  padding: 18px 20px 22px;
+  text-align: center;
+  border-top: 6px solid var(--blue);
+}
+
+.card-content h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.card-content .award {
+  font-size: 0.9rem;
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.card-content p {
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+/* META */
+.meta {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.meta span {
+  white-space: nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a href="dashboard.html"><h3>Menu</h3></a>
+</div>
+
+<header class="navbar">
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+  <h2>IUN Wall of Fame</h2>
+</header>
+
+<div id="achievements"></div>
+
+<script>
+const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+
+async function loadAchievements() {
+  const { data } = await supabaseClient
+    .from('wall_of_fame')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  const container = document.getElementById("achievements");
+
+  if (data) {
+    container.innerHTML = data.map(item => `
+      <div class="card">
+        <div class="image-container">
+          <img src="${item.image_url}" alt="Hall of Fame">
+        </div>
+        <div class="card-content">
+          <h3>${item.student_name}</h3>
+          <div class="award">${item.award_title}</div>
+          <p>${item.description}</p>
+          <div class="meta">
+            <span>${item.category}</span>
+            <span>•</span>
+            <span>${new Date(item.achievement_date).toLocaleDateString()}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+loadAchievements();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IUN Admin – Suggestions</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f4ff;
+    margin: 0;
+    padding: 30px;
+  }
+
+  h1 {
+    color: #003B91;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .suggestions {
+    max-width: 800px;
+    margin: auto;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-left: 6px solid #003B91;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .time {
+    font-size: 12px;
+    color: #777;
+    margin-top: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Anonymous Suggestions</h1>
+
+<div class="suggestions" id="suggestions"></div>
+
+<script>
+  function loadSuggestions() {
+    const data =
+      JSON.parse(localStorage.getItem("iun_suggestions")) || [];
+
+    const container = document.getElementById("suggestions");
+
+    if (data.length === 0) {
+      container.innerHTML = "<p>No suggestions yet.</p>";
+      return;
+    }
+
+    container.innerHTML = "";
+
+    data.reverse().forEach(item => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <p>${item.message}</p>
+        <div class="time">${item.time}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  // Load suggestions immediately
+  loadSuggestions();
+</script>
+
+</body>
+</html>

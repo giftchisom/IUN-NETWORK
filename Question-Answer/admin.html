@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IUN Admin Q&A</title>
+
+<style>
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --bg: #F4F6FF;
+}
+
+body {
+  margin: 0;
+  font-family: Poppins, Arial, sans-serif;
+  background: var(--bg);
+}
+
+/* HEADER */
+header {
+  background: var(--blue);
+  color: white;
+  padding: 15px 25px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+/* MAIN */
+main {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  margin-bottom: 25px;
+  border-left: 6px solid var(--red);
+}
+
+.card h3 {
+  color: var(--blue);
+}
+
+textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+textarea {
+  height: 80px;
+}
+
+button {
+  background: var(--blue);
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+button:hover {
+  background: var(--red);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>IUN Admin Q&A Panel</h1>
+</header>
+
+<main>
+  <div id="adminList"></div>
+</main>
+
+<script>
+function loadAdminQuestions() {
+  const list = document.getElementById("adminList");
+  const questions =
+    JSON.parse(localStorage.getItem("iun_qna")) || [];
+
+  list.innerHTML = "";
+
+  if (questions.length === 0) {
+    list.innerHTML = "<p>No questions submitted.</p>";
+    return;
+  }
+
+  questions.forEach((q, index) => {
+    list.innerHTML += `
+      <div class="card">
+        <h3>${q.question}</h3>
+        <small>${q.time}</small>
+
+        ${
+          q.answered
+            ? `<p><strong>Answered:</strong> ${q.answer}</p>`
+            : `
+              <textarea id="ans-${index}" placeholder="Type your answer..."></textarea>
+              <button onclick="answerQuestion(${index})">Post Answer</button>
+            `
+        }
+      </div>
+    `;
+  });
+}
+
+function answerQuestion(index) {
+  const questions =
+    JSON.parse(localStorage.getItem("iun_qna")) || [];
+
+  const ans = document.getElementById(`ans-${index}`).value.trim();
+  if (!ans) return alert("Write an answer.");
+
+  questions[index].answer = ans;
+  questions[index].answered = true;
+
+  localStorage.setItem("iun_qna", JSON.stringify(questions));
+  loadAdminQuestions();
+}
+
+loadAdminQuestions();
+</script>
+
+</body>
+</html>

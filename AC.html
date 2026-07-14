@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IUN Network | Academic Collaboration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* YOUR ORIGINAL VARIABLES & STYLES */
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --light-bg: #F4F6FF;
+  --text: #333;
+  --card-bg: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+body { background: var(--light-bg); color: var(--text); overflow-x: hidden; }
+
+/* NAVBAR */
+.navbar { display: flex; align-items: center; gap: 20px; background: var(--blue); color: white; padding: 18px 25px; }
+
+/* HAMBURGER */
+.hamburger { width: 32px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; height: 22px; }
+.hamburger span { height: 4px; background: white; border-radius: 5px; }
+
+/* SIDEBAR (Original Design) */
+.sidebar { position: fixed; top: 0; left: -260px; width: 260px; height: 100%; background: #002966; padding: 30px 20px; transition: 0.4s; z-index: 2000; box-shadow: 5px 0 15px rgba(0,0,0,0.3); }
+.sidebar.active { left: 0; }
+.sidebar h3 { color: white; margin-bottom: 25px; font-size: 1.3rem; }
+.sidebar a { display: block; padding: 12px; margin: 8px 0; background: rgba(255,255,255,0.15); color: white; text-decoration: none; border-radius: 8px; transition: 0.3s; }
+.sidebar a:hover { background: var(--red); }
+
+/* CONTENT SHIFT */
+.content { transition: margin-left 0.4s; padding: 20px; }
+.content.shift { margin-left: 260px; }
+
+/* DATABASE FEATURE STYLING */
+.section-box { background: var(--card-bg); padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px; border-left: 6px solid var(--blue); }
+.section-box h2 { color: var(--red); margin-bottom: 10px; }
+.input-group { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; flex: 1; min-width: 200px; }
+.btn { background: var(--blue); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+.btn:hover { background: var(--red); }
+
+.item-list { list-style: none; margin-top: 20px; }
+.item { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--red); display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a href="dashboard.html" style="text-decoration:none;"><h3>Menu</h3></a>
+  <a href="#">Centralized Communication</a>
+  <a href="#">Academic Collaboration</a>
+  <a href="#">Wall of Fame</a>
+  <a href="#">Career Hub</a>
+  <a href="#">Anonymous Feedback</a>
+  <a href="#">Study Resources</a>
+  <a href="#">Q&A Forum</a>
+</div>
+
+<header class="navbar">
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <h2>Academic Collaboration</h2>
+</header>
+
+<div class="content" id="content">
+  
+  <div style="text-align:center; margin: 30px 0;">
+    <h1>🤝 Collaboration Hub</h1>
+    <p>Find study partners and share useful links.</p>
+  </div>
+
+  <div class="section-box">
+    <h2>🙋 Peer Tutoring Requests</h2>
+    <div class="input-group">
+      <input type="text" id="tutorCourse" placeholder="Course (e.g. MTH101)">
+      <input type="text" id="tutorTopic" placeholder="What do you need help with?">
+      <button class="btn" onclick="postTutorRequest()">Post Request</button>
+    </div>
+    <ul id="tutorList" class="item-list"></ul>
+  </div>
+
+  <div class="section-box">
+    <h2>📚 Shared Study Resources</h2>
+    <div class="input-group">
+      <input type="text" id="resTitle" placeholder="Resource Title">
+      <input type="text" id="resUrl" placeholder="Link (Google Drive / Video)">
+      <button class="btn" onclick="postResource()">Share Link</button>
+    </div>
+    <ul id="resourceList" class="item-list"></ul>
+  </div>
+
+</div>
+
+<script>
+// --- 2. PASTE YOUR KEYS DIRECTLY HERE ---
+const PROJECT_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+const ANON_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+
+// Initialize Supabase
+const supabaseClient = supabase.createClient(PROJECT_URL, ANON_KEY);
+
+// --- SIDEBAR LOGIC ---
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+  document.getElementById("content").classList.toggle("shift");
+}
+
+// --- DATABASE LOGIC ---
+
+// Load data when page opens
+window.onload = () => {
+  fetchTutorRequests();
+  fetchResources();
+};
+
+async function fetchTutorRequests() {
+  const { data, error } = await supabaseClient.from('tutor_requests').select('*').order('created_at', { ascending: false });
+  if (data) {
+    document.getElementById('tutorList').innerHTML = data.map(d => `
+      <li class="item">
+        <span><b>${d.course_code}:</b> ${d.topic}</span>
+      </li>
+    `).join('');
+  }
+}
+
+async function postTutorRequest() {
+  const course = document.getElementById('tutorCourse').value;
+  const topic = document.getElementById('tutorTopic').value;
+  
+  const { error } = await supabaseClient.from('tutor_requests').insert([{ course_code: course, topic: topic }]);
+  
+  if (error) {
+    alert("Error: " + error.message);
+  } else {
+    location.reload(); 
+  }
+}
+
+async function fetchResources() {
+  const { data, error } = await supabaseClient.from('study_resources').select('*').order('created_at', { ascending: false });
+  if (data) {
+    document.getElementById('resourceList').innerHTML = data.map(d => `
+      <li class="item">
+        <span>${d.title}</span>
+        <a href="${d.resource_url}" target="_blank" style="color:var(--blue); font-weight:bold;">View Link</a>
+      </li>
+    `).join('');
+  }
+}
+
+async function postResource() {
+  const title = document.getElementById('resTitle').value;
+  const url = document.getElementById('resUrl').value;
+  
+  const { error } = await supabaseClient.from('study_resources').insert([{ title: title, resource_url: url }]);
+  
+  if (error) {
+    alert("Error: " + error.message);
+  } else {
+    location.reload();
+  }
+}
+</script>
+
+</body>
+</html>

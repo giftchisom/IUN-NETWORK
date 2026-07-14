@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – IUN Communication</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --blue: #003B91; --red: #E3000B; --bg: #F4F6FF; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); padding: 40px; }
+        .admin-box { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-top: 8px solid var(--blue); }
+        input, textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; }
+        label { font-weight: bold; color: var(--blue); display: block; margin-bottom: 5px; }
+        button { width: 100%; padding: 15px; background: var(--blue); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        button:hover { background: var(--red); }
+        button:disabled { background: #ccc; }
+    </style>
+</head>
+<body>
+
+<div class="admin-box">
+    <h2>Post New Announcement</h2>
+    <input type="text" id="title" placeholder="Announcement Title">
+    <textarea id="message" id="message" rows="5" placeholder="Write your message here..."></textarea>
+    
+    <label>Image Banner (Optional)</label>
+    <input type="file" id="imageInput" accept="image/*">
+    
+    <label>Document/File (Optional)</label>
+    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx">
+    
+    <button id="submitBtn" onclick="postAnnouncement()">Post Announcement</button>
+</div>
+
+<script>
+    const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+    const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+    const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+    async function uploadFile(file) {
+        if (!file) return null;
+        const fileName = `${Date.now()}_${file.name}`;
+        const { data, error } = await supabaseClient.storage.from('announcements').upload(fileName, file);
+        if (error) throw error;
+        const { data: urlData } = supabaseClient.storage.from('announcements').getPublicUrl(fileName);
+        return urlData.publicUrl;
+    }
+
+    async function postAnnouncement() {
+        const btn = document.getElementById("submitBtn");
+        const title = document.getElementById("title").value;
+        const message = document.getElementById("message").value;
+        const img = document.getElementById("imageInput").files[0];
+        const doc = document.getElementById("fileInput").files[0];
+
+        if (!title || !message) return alert("Fill required fields!");
+
+        btn.disabled = true;
+        btn.innerText = "Uploading...";
+
+        try {
+            const imgUrl = await uploadFile(img);
+            const docUrl = await uploadFile(doc);
+
+            const { error } = await supabaseClient.from('announcements').insert([
+                { title, message, image_url: imgUrl, file_url: docUrl }
+            ]);
+
+            if (error) throw error;
+            alert("Posted successfully!");
+            location.reload();
+        } catch (err) {
+            alert("Error: " + err.message);
+            btn.disabled = false;
+            btn.innerText = "Post Announcement";
+        }
+    }
+</script>
+</body>
+</html>

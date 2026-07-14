@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IUN | Centralized Communication</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    :root { --blue: #003B91; --red: #E3000B; --bg: #F4F6FF; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Poppins, sans-serif; }
+    body { background: var(--bg); }
+    .navbar { background: var(--blue); color: white; padding: 18px 25px; display: flex; align-items: center; gap: 20px; }
+    .hamburger { cursor: pointer; display: flex; flex-direction: column; gap: 5px; width: 30px; }
+    .hamburger span { height: 4px; background: white; border-radius: 5px; }
+    .sidebar { position: fixed; top: 0; left: -260px; width: 260px; height: 100%; background: #002966; padding: 30px; transition: 0.4s; z-index: 2000; }
+    .sidebar.active { left: 0; }
+    .sidebar a { display: block; padding: 12px; color: white; text-decoration: none; background: rgba(255,255,255,0.1); margin-bottom: 10px; border-radius: 5px; }
+    .content { padding: 40px; transition: 0.4s; }
+    .content.shift { margin-left: 260px; }
+    .announcement-box { max-width: 1100px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+    .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-left: 6px solid var(--blue); }
+    .card img { width: 100%; height: 180px; object-fit: cover; }
+    .card-body { padding: 20px; }
+    .card h2 { color: var(--red); font-size: 20px; margin-bottom: 10px; }
+    .download-btn { display: inline-block; margin-top: 15px; padding: 10px; background: #f0f4ff; color: var(--blue); text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; }
+    .download-btn:hover { background: var(--blue); color: white; }
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <a href="../dashboard.html"><h3>Menu</h3></a>
+    <a href="student.html">Communication</a>
+    <a href="../wall-of-fame/student.html">Wall of Fame</a>
+</div>
+
+<header class="navbar">
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    <h2>IUN Student Portal</h2>
+</header>
+
+<div class="content" id="content">
+    <div class="announcement-box" id="box"></div>
+</div>
+
+<script>
+    const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+    const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+    const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+    function toggleMenu() {
+        document.getElementById("sidebar").classList.toggle("active");
+        document.getElementById("content").classList.toggle("shift");
+    }
+
+    async function load() {
+        const { data } = await supabaseClient.from('announcements').select('*').order('created_at', {ascending: false});
+        const box = document.getElementById("box");
+        if (!data || data.length === 0) return box.innerHTML = "<p>No updates yet.</p>";
+
+        box.innerHTML = data.map(a => `
+            <div class="card">
+                ${a.image_url ? `<img src="${a.image_url}">` : ''}
+                <div class="card-body">
+                    <h2>${a.title}</h2>
+                    <p>${a.message}</p>
+                    ${a.file_url ? `<a href="${a.file_url}" target="_blank" class="download-btn" download>📁 Download Document</a>` : ''}
+                    <br><small>${new Date(a.created_at).toLocaleDateString()}</small>
+                </div>
+            </div>
+        `).join('');
+    }
+    load();
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IUN Dashboard</title>
+
+<style>
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --light-bg: #F0F4FF;
+  --card-bg: #ffffffaa;
+  --text-dark: #222;
+}
+
+/* BODY */
+body {
+  background: linear-gradient(135deg, #001f4d, #003B91);
+  overflow-x: hidden;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.61);
+  color: var(--blue);
+  padding: 10px 25px; /* Reduced vertical padding slightly */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.logo {
+  height: 50px;
+}
+
+/* NEW PROFILE SECTION */
+.user-profile {
+  margin-left: auto; /* Pushes profile to the far right */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 59, 145, 0.1);
+  padding: 8px 15px;
+  border-radius: 50px;
+  border: 1px solid var(--blue);
+}
+
+.profile-icon {
+  width: 35px;
+  height: 35px;
+  background: var(--blue);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.user-profile span {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* HAMBURGER MENU */
+.hamburger {
+  width: 32px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 22px;
+}
+
+.hamburger span {
+  display: block;
+  height: 4px;
+  border-radius: 5px;
+  background:var(--blue);
+  transition: 0.3s;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: #002966;
+  padding: 30px 20px;
+  transition: 0.4s;
+  z-index: 2000;
+  box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+}
+
+.sidebar h3 {
+  color: white;
+  margin-bottom: 25px;
+  font-size: 1.3rem;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px;
+  margin: 8px 0;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: var(--red);
+}
+
+/* ACTIVE SIDEBAR */
+.sidebar.active {
+  left: 0;
+}
+
+/* MAIN GRID */
+.dashboard {
+  padding: 40px 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+/* CARD LINK */
+.card-link {
+  text-decoration: none;
+}
+
+/* CARD */
+.card {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  padding: 25px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2),
+              0 0 15px rgba(0, 59, 145, 0.3);
+  transition: 0.35s ease-in-out;
+  cursor: pointer;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card:hover {
+  transform: translateY(-10px) scale(1.04);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3),
+              0 0 25px rgba(227, 0, 11, 0.6);
+}
+
+.card h2, .card p {
+  transition: color 0.3s ease-in-out;
+}
+
+.card:hover h2,
+.card:hover p {
+  color: white;
+}
+
+/* Adjust heading size for smaller screens */
+.navbar h1 {
+  font-size: 1.2rem;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a href="../dashboard.html" onclick="toggleMenu()"><h3>Menu</h3></a>
+  <a href="../centralized-com/student.html" onclick="toggleMenu()">Centralized Communication</a>
+  <a href="../AC.html" onclick="toggleMenu()">Academic Collaboration</a>
+  <a href="../wall-of-fame/student.html" onclick="toggleMenu()">Wall of Fame</a>
+  <a href="../CH.html" onclick="toggleMenu()">Career Hub</a>
+  <a href="../Anonymous-Feedback/student.html" onclick="toggleMenu()">Anonymous Feedback</a>
+  <a href="../SR.html" onclick="toggleMenu()">Study Resources</a>
+  <a href="../Question-Answer/student.html" onclick="toggleMenu()">Q&A Forum</a>
+</div>
+
+<header class="navbar">
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <img src="LOGO-UNI-1.png" alt="IUN Logo" class="logo">
+  <h1>Institut Universitaire Nobel</h1>
+
+  <div class="user-profile">
+    <span>Student</span>
+    <div class="profile-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard">
+
+  <a href="../centralized-com/student.html" class="card-link">
+    <section class="card">
+      <h2>Centralized Communication</h2>
+      <p>Announcement Forum</p>
+    </section>
+  </a>
+
+  <a href="AC.html" class="card-link">
+    <section class="card">
+      <h2>Academic Collaboration</h2>
+      <p>Group work, study boards, shared documents.</p>
+    </section>
+  </a>
+
+  <a href="wall-of-fame/student.html" class="card-link">
+    <section class="card">
+      <h2>Wall of Fame</h2>
+      <p>Achievements & recognitions.</p>
+    </section>
+  </a>
+
+  <a href="CH.html" class="card-link">
+    <section class="card">
+      <h2>Career & Alumni Hub</h2>
+      <p>Scholarships, mentoring, career path.</p>
+    </section>
+  </a>
+
+  <a href="Anonymous-feedback/student.html" class="card-link">
+    <section class="card">
+      <h2>Anonymous Feedback</h2>
+      <p>Send suggestions safely.</p>
+    </section>
+  </a>
+
+  <a href="SR.html" class="card-link">
+    <section class="card">
+      <h2>Study Resources</h2>
+      <p>Notes, past papers & materials.</p>
+    </section>
+  </a>
+
+  <a href="Question-Answer/student.html" class="card-link">
+    <section class="card">
+      <h2>Q&A Forum</h2>
+      <p>Ask questions & get help.</p>
+    </section>
+  </a>
+
+</main>
+
+<script>
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { background: #f4f6ff; font-family: sans-serif; padding: 40px; }
+    .admin-container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .request-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; }
+    .approve-btn { background: #0f12aa; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <h1>Pending Requests</h1>
+    <div id="requestList">Loading requests...</div>
+  </div>
+
+  <script>
+    const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+    const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+    const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+    async function loadRequests() {
+      console.log("Refreshing list...");
+      const { data, error } = await supabaseClient
+        .from('student_directory')
+        .select('*')
+        .eq('is_approved', false);
+
+      if (error) {
+        console.error("Supabase Error:", error.message);
+        document.getElementById('requestList').innerText = "Error: " + error.message;
+        return;
+      }
+
+      const listDiv = document.getElementById('requestList');
+      if (data.length === 0) {
+        listDiv.innerHTML = "<b>No pending requests found.</b>";
+        return;
+      }
+
+      listDiv.innerHTML = data.map(req => `
+        <div class="request-card">
+          <div>
+            <strong>${req.full_name}</strong><br>
+            <small>${req.matric_number}</small>
+          </div>
+          <button class="approve-btn" onclick="approveStudent('${req.id}')">Approve</button>
+        </div>
+      `).join('');
+    }
+
+    async function approveStudent(id) {
+      const { error } = await supabaseClient
+        .from('student_directory')
+        .update({ is_approved: true })
+        .eq('id', id);
+
+      if (error) alert(error.message);
+      else {
+        alert("Student Approved!");
+        loadRequests();
+      }
+    }
+
+    // Run on load
+    loadRequests();
+  </script>
+</body>
+</html>

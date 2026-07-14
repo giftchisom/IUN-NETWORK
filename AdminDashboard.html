@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IUN Network – Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --bg: #F4F6FF;
+}
+
+body {
+  margin: 0;
+  font-family: Poppins, sans-serif;
+  background: var(--bg);
+}
+
+/* --- NAVBAR STYLES --- */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--blue);
+  color: white;
+  padding: 15px 30px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.nav-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 6px 15px;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--red);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.user-profile span {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* LAYOUT */
+.dashboard {
+  padding: 30px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+}
+
+/* CARD STYLES */
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  border-top: 6px solid var(--blue);
+  transition: transform 0.3s ease;
+  position: relative; /* 2. IMPORTANT: Allows positioning the badge inside the card */
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-top-color: var(--red);
+}
+
+.card h3 {
+  margin: 0;
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.card p {
+  margin: 12px 0 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.card a {
+  display: inline-block;
+  margin-top: 18px;
+  text-decoration: none;
+  background: var(--blue);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.card a:hover {
+  background: var(--red);
+}
+
+/* --- 3. NOTIFICATION BADGE STYLE --- */
+.notification-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background-color: var(--red);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  display: none; /* Hidden by default, JS will show it if count > 0 */
+  animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+.footer {
+  text-align: center;
+  margin-top: 40px;
+  color: #777;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="nav-title">IUN Network – Admin Dashboard</div>
+  
+  <div class="user-profile">
+    <span>Admin</span>
+    <div class="profile-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+    </div>
+  </div>
+</header>
+
+<div class="dashboard">
+  <div class="cards">
+
+    <div class="card">
+      <span id="requestBadge" class="notification-badge">0 New</span>
+      
+      <h3>Pending Requests</h3>
+      <p>Review and approve pending student requests.</p>
+      <a href="adminlogin.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>Post Announcements</h3>
+      <p>Create and publish official school news and updates.</p>
+      <a href="../centralized-com/admin.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>Read Suggestions</h3>
+      <p>View student reading suggestions and recommendations.</p>
+      <a href="../Anonymous-Feedback/admin.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>Wall of Fame</h3>
+      <p>Showcase student achievements and academic excellence.</p>
+      <a href="../wall-of-fame/admin.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>QnA Messages</h3>
+      <p>Respond to student questions and manage Q&A interactions.</p>
+      <a href="../Question-Answer/admin.html">Open</a>
+    </div>
+
+  </div> 
+
+  <div class="footer">
+    © IUN Network | Admin Control Panel
+  </div>
+</div>
+
+<script>
+  const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+  const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+  const supabase = supabase.createClient(SB_URL, SB_KEY);
+
+  async function checkNotifications() {
+    // Count rows where is_approved is FALSE
+    const { count, error } = await supabase
+      .from('student_directory')
+      .select('*', { count: 'exact', head: true }) 
+      .eq('is_approved', false);
+
+    if (error) {
+      console.error("Error fetching notifications:", error);
+      return;
+    }
+
+    // Update the badge
+    const badge = document.getElementById('requestBadge');
+    if (count > 0) {
+      badge.innerText = count + " New"; // e.g., "3 New"
+      badge.style.display = "block";   // Make it visible
+    } else {
+      badge.style.display = "none";    // Hide if 0
+    }
+  }
+
+  // Run immediately when page loads
+  checkNotifications();
+</script>
+
+</body>
+</html>

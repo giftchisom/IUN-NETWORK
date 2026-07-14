@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Wall of Fame Upload</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    body { font-family: sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 40px; }
+    .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+    input, textarea, select, button { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ddd; }
+    button { background: #0057ff; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button:hover { background: #ff2e2e; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Upload Achievement</h2>
+  <input id="name" placeholder="Student Name">
+  <input id="title" placeholder="Award Title">
+  <textarea id="description" placeholder="Description"></textarea>
+  <select id="category">
+    <option>Academics</option><option>Sports</option><option>Leadership</option><option>Innovation</option>
+  </select>
+  <input id="date" type="date">
+  <input id="image" type="file" accept="image/*">
+  <button id="uploadBtn" onclick="addAchievement()">Upload to Wall of Fame</button>
+</div>
+
+<script>
+const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+const supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+
+async function addAchievement() {
+  const btn = document.getElementById("uploadBtn");
+  const file = document.getElementById("image").files[0];
+  const name = document.getElementById("name").value;
+  const title = document.getElementById("title").value;
+  const desc = document.getElementById("description").value;
+  const cat = document.getElementById("category").value;
+  const date = document.getElementById("date").value;
+
+  if (!file || !name) return alert("Please fill all fields and select an image.");
+  
+  btn.innerText = "Uploading...";
+  btn.disabled = true;
+
+  // 1. Upload Image to Storage Bucket
+  const fileName = `fame_${Date.now()}_${file.name}`;
+  const { data: storageData, error: storageError } = await supabaseClient.storage
+    .from('resources') // Ensure this bucket exists and is PUBLIC
+    .upload(fileName, file);
+
+  if (storageError) {
+      alert("Upload Error: " + storageError.message);
+      btn.innerText = "Upload to Wall of Fame";
+      btn.disabled = false;
+      return;
+  }
+
+  // 2. Get Public URL
+  const { data: urlData } = supabaseClient.storage.from('resources').getPublicUrl(fileName);
+  const imageUrl = urlData.publicUrl;
+
+  // 3. Save to Database Table
+  const { error: dbError } = await supabaseClient.from('wall_of_fame').insert([{
+    student_name: name,
+    award_title: title,
+    description: desc,
+    category: cat,
+    achievement_date: date,
+    image_url: imageUrl
+  }]);
+
+  if (dbError) {
+    alert("DB Error: " + dbError.message);
+  } else {
+    alert("Achievement Published Successfully!");
+    location.reload();
+  }
+}
+</script>
+</body>
+</html>

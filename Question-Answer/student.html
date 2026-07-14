@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IUN Q&A Forum</title>
+
+<style>
+:root {
+  --blue: #003B91;
+  --red: #E3000B;
+  --bg: #F4F6FF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Poppins, Arial, sans-serif;
+  background: var(--bg);
+}
+
+/* HEADER */
+header {
+  background: var(--blue);
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* HAMBURGER */
+.hamburger {
+  width: 32px;
+  height: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.hamburger span {
+  height: 4px;
+  background: white;
+  border-radius: 5px;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: var(--blue);
+  padding: 30px 20px;
+  transition: 0.4s ease;
+  z-index: 2000;
+}
+
+.sidebar.active {
+  left: 0;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.sidebar a:hover {
+  background: var(--red);
+}
+
+/* MAIN */
+main {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+section {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  margin-bottom: 30px;
+  border-left: 6px solid var(--blue);
+}
+
+h2 {
+  color: var(--blue);
+  margin-bottom: 15px;
+}
+
+textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+textarea {
+  height: 100px;
+  resize: none;
+}
+
+button {
+  background: var(--red);
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+button:hover {
+  background: var(--blue);
+}
+
+/* QNA CARD */
+.qna {
+  background: #f9f9ff;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border-left: 5px solid var(--red);
+}
+
+.qna h3 {
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.answer {
+  margin-top: 10px;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid var(--blue);
+}
+
+.pending {
+  color: #777;
+  font-style: italic;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <a href="../dashboard.html" onclick="toggleMenu()"><h3>Menu</h3></a>
+  <a href="../centralized-com/student.html" onclick="toggleMenu()">Centralized Communication</a>
+  <a href="../AC.html" onclick="toggleMenu()">Academic Collaboration</a>
+  <a href="../wall-of-fame/student.html" onclick="toggleMenu()">Wall of Fame</a>
+  <a href="../CH.html" onclick="toggleMenu()">Career Hub</a>
+  <a href="../Anonymous-Feedback/student.html" onclick="toggleMenu()">Anonymous Feedback</a>
+  <a href="../SR.html" onclick="toggleMenu()">Study Resources</a>
+  <a href="../Question-Answer/student.html" onclick="toggleMenu()">Q&A Forum</a>
+</div>
+
+<header>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <h1>IUN Student Q&A Forum</h1>
+</header>
+
+<main>
+
+<section>
+  <h2>Ask a Question</h2>
+  <textarea id="questionInput" placeholder="Type your question here..."></textarea>
+  <button onclick="askQuestion()">Submit Question</button>
+</section>
+
+<section>
+  <h2>Questions & Answers</h2>
+  <div id="qnaList"></div>
+</section>
+
+</main>
+
+<script>
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+
+function askQuestion() {
+  const q = document.getElementById("questionInput").value.trim();
+  if (!q) return alert("Please write a question.");
+
+  const questions =
+    JSON.parse(localStorage.getItem("iun_qna")) || [];
+
+  questions.push({
+    question: q,
+    answer: "",
+    answered: false,
+    time: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("iun_qna", JSON.stringify(questions));
+  document.getElementById("questionInput").value = "";
+  loadQnA();
+}
+
+function loadQnA() {
+  const list = document.getElementById("qnaList");
+  const questions =
+    JSON.parse(localStorage.getItem("iun_qna")) || [];
+
+  list.innerHTML = "";
+
+  if (questions.length === 0) {
+    list.innerHTML = "<p>No questions yet.</p>";
+    return;
+  }
+
+  questions.forEach(q => {
+    list.innerHTML += `
+      <div class="qna">
+        <h3>${q.question}</h3>
+        <small>${q.time}</small>
+        ${
+          q.answered
+            ? `<div class="answer"><strong>Admin Answer:</strong><br>${q.answer}</div>`
+            : `<div class="pending">Awaiting admin response...</div>`
+        }
+      </div>
+    `;
+  });
+}
+
+loadQnA();
+</script>
+
+</body>
+</html>

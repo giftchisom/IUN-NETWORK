@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Hub</title>
+
+<style>
+:root {
+  --deep-blue: #002B6B;
+  --deep-red: #B00012;
+  --white: #ffffff;
+  --light-gray: #f5f7fb;
+}
+
+/* GLOBAL */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Poppins, sans-serif;
+}
+
+body {
+  background: var(--light-gray);
+}
+
+/* NAVBAR */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: var(--deep-blue);
+  color: white;
+  padding: 16px 25px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+}
+
+.navbar h2 {
+  font-size: 22px;
+}
+
+/* HAMBURGER */
+.hamburger {
+  width: 30px;
+  cursor: pointer;
+}
+
+.hamburger span {
+  display: block;
+  height: 4px;
+  background: white;
+  margin: 5px 0;
+  border-radius: 5px;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: #001f4d;
+  padding: 30px 20px;
+  transition: 0.4s;
+  z-index: 1200;
+  box-shadow: 5px 0 15px rgba(0,0,0,0.4);
+}
+
+.sidebar.active {
+  left: 0;
+}
+
+.sidebar h3 {
+  color: white;
+  margin-bottom: 25px;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: var(--deep-red);
+}
+
+/* CAREER SECTION */
+.career-section {
+  max-width: 1100px;
+  margin: 120px auto 60px;
+  padding: 25px;
+  background: var(--light-gray);
+  border-radius: 18px;
+}
+
+/* FILTER BAR */
+.career-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 25px 0 35px;
+}
+
+.career-filter input,
+.career-filter select {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--deep-blue);
+  font-size: 15px;
+}
+
+.career-filter input:focus,
+.career-filter select:focus {
+  border-color: var(--deep-red);
+  outline: none;
+}
+
+/* JOB GRID */
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+}
+
+/* JOB CARD */
+.job-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  border-top: 7px solid var(--deep-blue);
+  transition: 0.35s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.job-card:hover {
+  transform: translateY(-8px);
+  border-top-color: var(--deep-red);
+}
+
+.job-card h3 {
+  color: var(--deep-blue);
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.job-card .company {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.job-card .meta {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 16px;
+}
+
+.job-card .category-tag {
+  font-size: 11px;
+  background: #eee;
+  padding: 3px 8px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  font-weight: bold;
+  margin-bottom: 10px;
+  display: inline-block;
+  color: var(--deep-blue);
+}
+
+.job-card a {
+  padding: 12px 18px;
+  background: var(--deep-red);
+  color: white;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-block;
+  text-align: center;
+}
+
+.job-card a:hover {
+  background: #7d000c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a href="../dashboard.html" onclick="toggleMenu()"><h3>Menu</h3></a>
+  <a href="../centralized-com/student.html" onclick="toggleMenu()">Centralized Communication</a>
+  <a href="../AC.html" onclick="toggleMenu()">Academic Collaboration</a>
+  <a href="../wall-of-fame/student.html" onclick="toggleMenu()">Wall of Fame</a>
+  <a href="../CH.html" onclick="toggleMenu()">Career Hub</a>
+  <a href="../Anonymous-Feedback/student.html" onclick="toggleMenu()">Anonymous Feedback</a>
+  <a href="../SR.html" onclick="toggleMenu()">Study Resources</a>
+  <a href="../Question-Answer/student.html" onclick="toggleMenu()">Q&A Forum</a>
+</div>
+
+<header class="navbar">
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <h2>IUN Career Hub</h2>
+</header>
+
+<section class="career-section">
+  <h1>Career Opportunities</h1>
+  <p>Explore internships and job opportunities linked directly to LinkedIn.</p>
+
+  <div class="career-filter">
+    <input type="text" id="jobSearch" placeholder="Search job title or skill...">
+    
+    <select id="courseType">
+      <option value="all">All Courses</option>
+      <option value="tech">Engineering & Tech</option>
+      <option value="business">Business & Economics</option>
+      <option value="arts">Arts & Design</option>
+      <option value="legal">Legal & Admin</option>
+    </select>
+
+    <select id="jobType">
+      <option value="all">All Types</option>
+      <option value="internship">Internship</option>
+      <option value="graduate">Graduate</option>
+      <option value="fulltime">Full-Time</option>
+    </select>
+  </div>
+
+  <div class="career-grid" id="careerGrid"></div>
+</section>
+
+<script>
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+
+const jobs = [
+  // TECH & ENGINEERING
+  {
+    title: "Frontend Developer Intern",
+    company: "TechNova",
+    type: "internship",
+    course: "tech",
+    location: "Remote",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Frontend%20Developer%20Intern"
+  },
+  {
+    title: "Civil Engineering Intern",
+    company: "BuildRight Const.",
+    type: "internship",
+    course: "tech",
+    location: "On-site",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Civil%20Engineering%20Intern"
+  },
+  {
+    title: "Graduate Software Engineer",
+    company: "Andela",
+    type: "graduate",
+    course: "tech",
+    location: "Africa",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Graduate%20Software%20Engineer"
+  },
+
+  // ECONOMICS & BUSINESS
+  {
+    title: "Investment Banking Analyst",
+    company: "Goldman Sachs",
+    type: "graduate",
+    course: "business",
+    location: "Global",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Investment%20Banking%20Analyst"
+  },
+  {
+    title: "Economics Research Intern",
+    company: "Central Bank",
+    type: "internship",
+    course: "business",
+    location: "On-site",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Economics%20Intern"
+  },
+  {
+    title: "Marketing Coordinator",
+    company: "Creative Agency",
+    type: "fulltime",
+    course: "business",
+    location: "Remote",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Marketing%20Coordinator"
+  },
+
+  // ARTS & DESIGN
+  {
+    title: "Graphic Design Intern",
+    company: "Canva",
+    type: "internship",
+    course: "arts",
+    location: "Remote",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Graphic%20Design%20Intern"
+  },
+  {
+    title: "UX/UI Designer",
+    company: "Design Studio",
+    type: "fulltime",
+    course: "arts",
+    location: "Hybrid",
+    link: "https://www.linkedin.com/jobs/search/?keywords=UI%20UX%20Designer"
+  },
+  {
+    title: "Content Creator / Arts Admin",
+    company: "Gallery Space",
+    type: "graduate",
+    course: "arts",
+    location: "On-site",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Arts%20Administration"
+  },
+
+  // LEGAL & ADMIN
+  {
+    title: "Legal Intern",
+    company: "Global Law Partners",
+    type: "internship",
+    course: "legal",
+    location: "On-site",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Legal%20Intern"
+  },
+  {
+    title: "HR Assistant",
+    company: "Corporate Org",
+    type: "fulltime",
+    course: "legal",
+    location: "On-site",
+    link: "https://www.linkedin.com/jobs/search/?keywords=HR%20Assistant"
+  },
+  {
+    title: "Data Analyst",
+    company: "Consulting Firm",
+    type: "fulltime",
+    course: "business",
+    location: "Remote",
+    link: "https://www.linkedin.com/jobs/search/?keywords=Data%20Analyst"
+  }
+];
+
+const careerGrid = document.getElementById("careerGrid");
+const jobSearch = document.getElementById("jobSearch");
+const jobType = document.getElementById("jobType");
+const courseType = document.getElementById("courseType");
+
+function renderJobs() {
+  careerGrid.innerHTML = "";
+  const search = jobSearch.value.toLowerCase();
+  const type = jobType.value;
+  const course = courseType.value;
+
+  jobs.filter(job =>
+    (type === "all" || job.type === type) &&
+    (course === "all" || job.course === course) &&
+    (job.title.toLowerCase().includes(search) || job.company.toLowerCase().includes(search))
+  ).forEach(job => {
+    careerGrid.innerHTML += `
+      <div class="job-card">
+        <div>
+          <span class="category-tag">${job.course}</span>
+          <h3>${job.title}</h3>
+          <div class="company">${job.company}</div>
+          <div class="meta">${job.location} • ${job.type.toUpperCase()}</div>
+        </div>
+        <a href="${job.link}" target="_blank">View on LinkedIn</a>
+      </div>
+    `;
+  });
+}
+
+jobSearch.addEventListener("input", renderJobs);
+jobType.addEventListener("change", renderJobs);
+courseType.addEventListener("change", renderJobs);
+
+// Initial Render
+renderJobs();
+</script>
+
+</body>
+</html>

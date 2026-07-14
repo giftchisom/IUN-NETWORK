@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IUN Study Resources</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #ffffff;
+}
+
+/* HEADER */
+header {
+  background: #002b6b;
+  color: white;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+}
+
+/* HAMBURGER */
+.hamburger {
+  width: 32px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 22px;
+}
+
+.hamburger span {
+  display: block;
+  height: 4px;
+  border-radius: 5px;
+  background: white;
+}
+
+header h1 {
+  margin-left: 20px;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: #002966;
+  padding: 30px 20px;
+  transition: 0.4s;
+  z-index: 2000;
+}
+
+.sidebar.active {
+  left: 0;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px;
+  margin: 8px 0;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.sidebar a:hover {
+  background: #8b0000;
+}
+
+/* MAIN */
+main {
+  padding: 30px;
+}
+
+section {
+  background: #f4f6fc;
+  padding: 20px;
+  margin-bottom: 30px;
+  border-left: 5px solid #002b6b;
+}
+
+h2 {
+  color: #002b6b;
+  margin-bottom: 15px;
+}
+
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+textarea {
+  height: 80px;
+}
+
+button {
+  background: #8b0000;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #002b6b;
+}
+
+.resource {
+  background: white;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-left: 4px solid #8b0000;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+  <h1>Study Resource Hub</h1>
+</header>
+
+<div class="sidebar" id="sidebar">
+  <a href="dashboard.html"><h3>Menu</h3></a>
+  <a href="../centralized-com/student.html">Centralized Communication</a>
+  <a href="../AC.html">Academic Collaboration</a>
+  <a href="../wall-of-fame/student.html">Wall of Fame</a>
+  <a href="../CH.html">Career Hub</a>
+  <a href="student.html">Anonymous Feedback</a>
+  <a href="../SR.html">Study Resources</a>
+  <a href="../Question-Answer/student.html">Q&A Forum</a>
+</div>
+<main>
+
+<section>
+  <h2>Share a Study Resource</h2>
+  <input type="text" id="title" placeholder="Resource Title">
+  <input type="text" id="course" placeholder="Course / Subject">
+  <textarea id="description" placeholder="Short description"></textarea>
+  <input type="file" id="fileInput">
+  <button onclick="uploadResource()">Upload Resource</button>
+</section>
+
+<section>
+  <h2>Available Resources</h2>
+  <div id="resourceList"></div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 1. RENAME the variable to 'supabaseClient'
+const SB_URL = 'https://vdiatbjypimfcivtpevv.supabase.co';
+const SB_KEY = 'sb_publishable_9X9R90RGB28qQ3pDEyDKuw_FJYNU6nn';
+const supabaseClient = supabase.createClient(SB_URL, SB_KEY); 
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+
+window.onload = loadResources;
+
+async function uploadResource() {
+  const title = document.getElementById("title").value;
+  const course = document.getElementById("course").value;
+  const description = document.getElementById("description").value;
+  const fileInput = document.getElementById("fileInput");
+  const file = fileInput.files[0];
+
+  if (!title || !file) return alert("Please provide a title and a file.");
+
+  // USE THE NEW NAME HERE: supabaseClient
+  const fileName = `${Date.now()}-${file.name}`;
+  const { data: storageData, error: storageError } = await supabaseClient.storage
+    .from('resources')
+    .upload(fileName, file);
+
+  if (storageError) return alert("Upload Error: " + storageError.message);
+
+  const { data: urlData } = supabaseClient.storage
+    .from('resources')
+    .getPublicUrl(fileName);
+
+  const fileUrl = urlData.publicUrl;
+
+  const { error: dbError } = await supabaseClient
+    .from('study_resources_files')
+    .insert([{ title, course, description, file_url: fileUrl, file_name: file.name }]);
+
+  if (dbError) {
+    alert("Database Error: " + dbError.message);
+  } else {
+    alert("Success!");
+    location.reload();
+  }
+}
+
+async function loadResources() {
+  const list = document.getElementById("resourceList");
+  list.innerHTML = "Loading...";
+
+  // USE THE NEW NAME HERE: supabaseClient
+  const { data, error } = await supabaseClient
+    .from('study_resources_files')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) return list.innerHTML = "Error loading files.";
+
+  list.innerHTML = "";
+  data.forEach(r => {
+    list.innerHTML += `
+      <div class="resource">
+        <h3>${r.title}</h3>
+        <small>${r.course}</small>
+        <p>${r.description}</p>
+        <a href="${r.file_url}" target="_blank" download="${r.file_name}">Download File</a>
+      </div>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
